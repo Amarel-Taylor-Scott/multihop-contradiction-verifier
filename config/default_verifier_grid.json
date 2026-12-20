@@ -1,0 +1,44 @@
+{
+  "schema_id": "oss.multihop_contradiction_verifier.grid.v1",
+  "parameters": {
+    "numeric_tolerance_ratio": 0.05,
+    "severity_numeric_conflict": 90,
+    "severity_polarity_conflict": 85,
+    "severity_temporal_conflict": 75,
+    "round_digits": 3
+  },
+  "sample_claims": [
+    {
+      "doc_id": "doc_a_contract",
+      "entity": "Acme Logistics",
+      "attribute": "placement_fee_usd",
+      "value": 0.0,
+      "polarity": "affirm",
+      "date": "2026-01-10"
+    },
+    {
+      "doc_id": "doc_b_receipt",
+      "entity": "Acme Logistics",
+      "attribute": "placement_fee_usd",
+      "value": 1850.0,
+      "polarity": "affirm",
+      "date": "2026-02-02"
+    },
+    {
+      "doc_id": "doc_c_filing",
+      "entity": "Acme Logistics",
+      "attribute": "licensed_in_jurisdiction",
+      "value": "active",
+      "polarity": "affirm",
+      "date": "2026-01-05"
+    },
+    {
+      "doc_id": "doc_d_registry",
+      "entity": "Acme Logistics",
+      "attribute": "licensed_in_jurisdiction",
+      "value": "active",
+      "polarity": "negate",
+      "date": "2026-02-01"
+    }
+  ]
+}
