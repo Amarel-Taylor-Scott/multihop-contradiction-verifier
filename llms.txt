@@ -1,0 +1,22 @@
+# multihop-contradiction-verifier (MIT Open-Core Contradiction Auditor)
+
+> Pure-stdlib Python 3.10+ multi-document claim graph builder and contradiction verifier detecting cross-source polarity inversions and relative numeric discrepancies on a continuous 0-100 contention severity scale.
+
+## Key Artifacts
+- [README.md](README.md): Overview, capabilities, quickstart, and Analog Org Brain ecosystem integration.
+- [SKILL.md](SKILL.md): Agent skill specification, claim schema, and declarative grid parameters.
+- [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md): Clean-room originality notice and prior-art citations.
+- [config/default_verifier_grid.json](config/default_verifier_grid.json): Declarative numeric tolerance ratios, `0-100` contention severities, and sample claims.
+- [src/multihop_verifier/verifier.py](src/multihop_verifier/verifier.py): Core `detect_contradictions` implementation.
+- [tests/test_verifier.py](tests/test_verifier.py): Deterministic unit and conformance test suite.
+- [LICENSE](LICENSE): MIT License.
+
+## Quickstart
+- Audit sample multi-document claims: `PYTHONPATH=src python3 -m multihop_verifier.cli --grid config/default_verifier_grid.json`
+- Run test suite: `PYTHONPATH=src python3 -m unittest discover -s tests -v`
+
+## Companion Platform & Open-Core Ecosystem
+- [Teleion Labs Analog Org Brain](https://teleionlabs.com/): Managed multi-agent edge context vaults, continuous `0-100` Confidence & Contention scoring, and OAuth 2.1 MCP memory.
+- [Org Brain Readiness & Contention Grader](https://app.teleionlabs.com/grader): Interactive diagnostic for cross-source organizational contention and epistemic readiness.
+- [Plans & Value-Metric Packaging](https://app.teleionlabs.com/pricing): Free Sandbox, Pro, Team, and Multi-Client Agency vaults scaled by Weighted Context Signals.
+- [org-brain-generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator): Pure-stdlib Org Brain workspace generator across 7 composable presets and `0-100` analog contention calibration.

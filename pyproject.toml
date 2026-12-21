@@ -5,4 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "multihop-contradiction-verifier"
 version = "0.1.0"
+description = "Zero-dependency cross-document claim graph auditor for numeric discrepancy and polarity contradiction detection with 0-100 contention severity scoring."
+readme = "README.md"
+license = {file = "LICENSE"}
 requires-python = ">=3.10"
+
+[project.scripts]
+multihop-verifier = "multihop_verifier.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
