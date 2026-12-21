@@ -4,14 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "multihop-contradiction-verifier"
-version = "0.1.0"
-description = "Zero-dependency cross-document claim graph auditor for numeric discrepancy and polarity contradiction detection with 0-100 contention severity scoring."
+version = "0.2.0"
+description = "Zero-dependency cross-document claim graph auditor for numeric discrepancy and polarity contradiction detection with 0-100 analog confidence calibration (70% floor) and RFC 8785 JCS receipts."
 readme = "README.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.10"
 
 [project.scripts]
 multihop-verifier = "multihop_verifier.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Amarel-Taylor-Scott/multihop-contradiction-verifier"
 
 [tool.setuptools.packages.find]
 where = ["src"]

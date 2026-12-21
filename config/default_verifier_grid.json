@@ -1,11 +1,31 @@
 {
   "schema_id": "oss.multihop_contradiction_verifier.grid.v1",
+  "allowed_numeric_literals": [0, 1, -1, 0.0, 1.0],
   "parameters": {
     "numeric_tolerance_ratio": 0.05,
     "severity_numeric_conflict": 90,
     "severity_polarity_conflict": 85,
     "severity_temporal_conflict": 75,
-    "round_digits": 3
+    "round_digits": 3,
+    "scale_max": 100.0,
+    "usable_confidence_floor_0_100": 70.0,
+    "base_corroboration_confidence_0_100": 85.0,
+    "single_source_confidence_0_100": 65.0,
+    "corroboration_doc_bonus_0_100": 5.0,
+    "conflict_penalty_weight": 0.8,
+    "hash_hex_length": 64,
+    "json_indent": 2
+  },
+  "regimes": {
+    "default": {},
+    "strict_audit": {
+      "numeric_tolerance_ratio": 0.01,
+      "usable_confidence_floor_0_100": 80.0
+    },
+    "fast_triage": {
+      "numeric_tolerance_ratio": 0.1,
+      "usable_confidence_floor_0_100": 60.0
+    }
   },
   "sample_claims": [
     {
