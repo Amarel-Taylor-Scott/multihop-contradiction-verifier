@@ -204,3 +204,94 @@ def detect_contradictions(
     }
     payload["receipt_sha256"] = jcs_sha256(payload, hex_length=hex_len)
     return payload
+
+
+def verify_screen_action_claims(
+    proposed_claims: list[dict[str, Any]],
+    governing_claims: list[dict[str, Any]],
+    params: dict[str, Any],
+    usable_floor_override: float | None = None,
+) -> dict[str, Any]:
+    """Verify Computer-Use on-screen proposed action claims against governing multi-doc claims."""
+    scale_max = float(params["scale_max"])
+    digits = int(params["round_digits"])
+    hex_len = int(params["hash_hex_length"])
+    uncorr_conf = float(params["uncorroborated_action_confidence_0_100"])
+    base_floor = float(params["usable_confidence_floor_0_100"])
+    usable_floor = (
+        base_floor
+        if usable_floor_override is None
+        else _clamp_analog(float(usable_floor_override), scale_max)
+    )
+
+    tagged_proposed: list[dict[str, Any]] = []
+    proposed_doc_ids: set[str] = set()
+    proposed_keys: set[tuple[str, str]] = set()
+    for idx, item in enumerate(proposed_claims):
+        doc_id = str(item.get("doc_id") or f"screen_proposed_action_{idx + 1}")
+        proposed_doc_ids.add(doc_id)
+        key = (str(item["entity"]).strip().lower(), str(item["attribute"]).strip().lower())
+        proposed_keys.add(key)
+        tagged_proposed.append({**item, "doc_id": doc_id})
+
+    gov_keys = {
+        (str(g["entity"]).strip().lower(), str(g["attribute"]).strip().lower())
+        for g in governing_claims
+    }
+    combined_report = detect_contradictions(
+        list(governing_claims) + tagged_proposed,
+        params,
+        usable_floor_override=usable_floor,
+    )
+
+    action_conflicts = [
+        c
+        for c in combined_report["contradictions"]
+        if str(c.get("doc_a")) in proposed_doc_ids or str(c.get("doc_b")) in proposed_doc_ids
+    ]
+    by_key = {
+        (str(a["entity_key"]), str(a["attribute_key"])): a
+        for a in combined_report["group_assessments"]
+    }
+
+    per_key_scores: list[float] = []
+    corroborated_count = 0
+    uncorroborated_count = 0
+    for key in sorted(proposed_keys):
+        if key in gov_keys and key in by_key:
+            corroborated_count += 1
+            per_key_scores.append(float(by_key[key]["confidence_0_100"]))
+        else:
+            uncorroborated_count += 1
+            per_key_scores.append(_clamp_analog(uncorr_conf, scale_max))
+
+    action_conf = (
+        round(sum(per_key_scores) / float(len(per_key_scores)), digits)
+        if per_key_scores
+        else 0.0
+    )
+    margin = round(action_conf - usable_floor, digits)
+    meets_floor = bool(
+        per_key_scores and action_conf >= usable_floor and len(action_conflicts) == 0
+    )
+
+    receipt: dict[str, Any] = {
+        "receipt_schema_id": "universal.multihop_screen_action_jcs_receipt.v1",
+        "canonicalization": "RFC8785-JCS",
+        "proposed_claims_count": len(tagged_proposed),
+        "governing_claims_count": len(governing_claims),
+        "corroborated_group_count": corroborated_count,
+        "uncorroborated_group_count": uncorroborated_count,
+        "action_conflicts_found": len(action_conflicts),
+        "action_conflicts": action_conflicts,
+        "screen_action_confidence_0_100": action_conf,
+        "usable_confidence_floor_0_100": round(usable_floor, digits),
+        "confidence_margin_vs_floor": margin,
+        "meets_usable_confidence_floor": meets_floor,
+        "calibration_band": (
+            "usable_above_floor" if meets_floor else "below_usable_floor_escalate"
+        ),
+    }
+    receipt["receipt_sha256"] = jcs_sha256(receipt, hex_length=hex_len)
+    return receipt
+

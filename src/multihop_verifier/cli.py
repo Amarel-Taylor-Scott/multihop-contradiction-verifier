@@ -6,7 +6,11 @@ import json
 from pathlib import Path
 
 from multihop_verifier.jcs import verify_jcs_receipt
-from multihop_verifier.verifier import detect_contradictions, resolve_grid_params
+from multihop_verifier.verifier import (
+    detect_contradictions,
+    resolve_grid_params,
+    verify_screen_action_claims,
+)
 
 
 def main() -> int:
@@ -15,6 +19,11 @@ def main() -> int:
     )
     parser.add_argument("--grid", default="config/default_verifier_grid.json")
     parser.add_argument("--claims", help="Optional JSON file containing a list of claims or {claims: [...]}.")
+    parser.add_argument(
+        "--proposed-claims",
+        dest="proposed_claims",
+        help="Optional JSON file containing proposed Computer-Use screen action claims to verify against --claims.",
+    )
     parser.add_argument("--regime", default="default", help="Grid regime name (default, strict_audit, fast_triage).")
     parser.add_argument("--usable-floor", dest="usable_floor", type=float, help="Override usable confidence floor (0-100).")
     parser.add_argument("--verify-receipt", dest="verify_receipt", help="Verify an existing RFC 8785 JCS receipt JSON file.")
@@ -36,6 +45,13 @@ def main() -> int:
         claims = raw_claims["claims"] if isinstance(raw_claims, dict) else raw_claims
     else:
         claims = grid["sample_claims"]
+
+    if args.proposed_claims:
+        raw_prop = json.loads(Path(args.proposed_claims).read_text(encoding="utf-8"))
+        prop_list = raw_prop["claims"] if isinstance(raw_prop, dict) else raw_prop
+        screen_res = verify_screen_action_claims(prop_list, claims, params)
+        print(json.dumps(screen_res, indent=indent))
+        return 0
 
     res = detect_contradictions(claims, params)
     print(json.dumps(res, indent=indent))

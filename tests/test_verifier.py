@@ -18,6 +18,7 @@ from multihop_verifier import (
     jcs_sha256,
     resolve_grid_params,
     verify_jcs_receipt,
+    verify_screen_action_claims,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -166,6 +167,49 @@ class TestMultihopContradictionVerifier(unittest.TestCase):
             content = path.read_text(encoding="utf-8")
             self.assertNotIn(chr(8212), content, f"Em-dash found in {rel}")
             self.assertNotIn("teleionlabs.com/pricing", content, f"Deprecated pricing link in {rel}")
+
+    def test_verify_screen_action_claims_and_cli_roundtrip(self) -> None:
+        governing = [
+            {"doc_id": "sop_rev4", "entity": "Dispatch", "attribute": "emergency_fee_usd", "value": 129.0, "polarity": "affirm"},
+            {"doc_id": "terms_rev2", "entity": "Subscription", "attribute": "annual_refund_allowed", "value": "yes", "polarity": "negate"},
+        ]
+        aligned_prop = [
+            {"entity": "Dispatch", "attribute": "emergency_fee_usd", "value": 129.0, "polarity": "affirm"}
+        ]
+        aligned_res = verify_screen_action_claims(aligned_prop, governing, self.grid["parameters"])
+        self.assertTrue(aligned_res["meets_usable_confidence_floor"])
+        self.assertGreaterEqual(aligned_res["screen_action_confidence_0_100"], 70.0)
+        self.assertEqual(aligned_res["action_conflicts_found"], 0)
+        self.assertTrue(verify_jcs_receipt(aligned_res)["valid"])
+
+        clashing_prop = [
+            {"entity": "Subscription", "attribute": "annual_refund_allowed", "value": "yes", "polarity": "affirm"}
+        ]
+        clash_res = verify_screen_action_claims(clashing_prop, governing, self.grid["parameters"])
+        self.assertFalse(clash_res["meets_usable_confidence_floor"])
+        self.assertEqual(clash_res["action_conflicts_found"], 1)
+        self.assertTrue(verify_jcs_receipt(clash_res)["valid"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            gov_p = Path(tmp) / "gov.json"
+            prop_p = Path(tmp) / "prop.json"
+            gov_p.write_text(json.dumps(governing), encoding="utf-8")
+            prop_p.write_text(json.dumps(aligned_prop), encoding="utf-8")
+            out_buf = io.StringIO()
+            argv = [
+                "multihop-verifier",
+                "--grid",
+                str(REPO_ROOT / "config" / "default_verifier_grid.json"),
+                "--claims",
+                str(gov_p),
+                "--proposed-claims",
+                str(prop_p),
+            ]
+            with patch.object(sys, "argv", argv), redirect_stdout(out_buf):
+                rc = cli.main()
+            self.assertEqual(rc, 0)
+            cli_out = json.loads(out_buf.getvalue())
+            self.assertTrue(cli_out["meets_usable_confidence_floor"])
 
 
 if __name__ == "__main__":

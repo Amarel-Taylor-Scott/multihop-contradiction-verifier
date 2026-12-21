@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "multihop-contradiction-verifier"
-version = "0.2.0"
+version = "0.3.0"
 description = "Zero-dependency cross-document claim graph auditor for numeric discrepancy and polarity contradiction detection with 0-100 analog confidence calibration (70% floor) and RFC 8785 JCS receipts."
 readme = "README.md"
 license = {file = "LICENSE"}

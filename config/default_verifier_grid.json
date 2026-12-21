@@ -13,6 +13,7 @@
     "single_source_confidence_0_100": 65.0,
     "corroboration_doc_bonus_0_100": 5.0,
     "conflict_penalty_weight": 0.8,
+    "uncorroborated_action_confidence_0_100": 58.0,
     "hash_hex_length": 64,
     "json_indent": 2
   },
