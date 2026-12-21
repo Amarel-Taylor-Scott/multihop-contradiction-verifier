@@ -13,11 +13,13 @@ from unittest.mock import patch
 
 from multihop_verifier import (
     cli,
+    compute_effective_source_count,
     detect_contradictions,
     jcs_canonicalize,
     jcs_sha256,
     resolve_grid_params,
     verify_jcs_receipt,
+    verify_multihop_claim_graph,
     verify_screen_action_claims,
 )
 
@@ -65,6 +67,126 @@ class TestMultihopContradictionVerifier(unittest.TestCase):
         self.assertEqual(strict_params["usable_confidence_floor_0_100"], 80.0)
         self.assertEqual(triage_params["usable_confidence_floor_0_100"], 60.0)
 
+    def test_syndicated_quote_lineage_collapse_prevents_echo_chamber_above_70_floor(self) -> None:
+        syndicated = [
+            {
+                "doc_id": "wire_1",
+                "silo_id": "news_silo",
+                "lineage_id": "pr_wire_origin_99",
+                "entity": "Module_X",
+                "attribute": "capex_budget_musd",
+                "value": 250.0,
+                "polarity": "affirm",
+            },
+            {
+                "doc_id": "wire_2",
+                "silo_id": "news_silo",
+                "lineage_id": "pr_wire_origin_99",
+                "entity": "Module_X",
+                "attribute": "capex_budget_musd",
+                "value": 250.0,
+                "polarity": "affirm",
+            },
+            {
+                "doc_id": "wire_3",
+                "silo_id": "news_silo",
+                "verbatim_quote": "  Module X allocation stands at   250M USD. ",
+                "entity": "Module_X",
+                "attribute": "capex_budget_musd",
+                "value": 250.0,
+                "polarity": "affirm",
+            },
+            {
+                "doc_id": "wire_4",
+                "silo_id": "news_silo",
+                "verbatim_quote": "Module X allocation stands at 250M USD.",
+                "entity": "Module_X",
+                "attribute": "capex_budget_musd",
+                "value": 250.0,
+                "polarity": "affirm",
+            },
+        ]
+        stats = compute_effective_source_count(syndicated[:2], self.grid["parameters"])
+        self.assertEqual(stats["distinct_doc_count"], 2)
+        self.assertEqual(stats["distinct_lineage_count"], 1)
+        self.assertEqual(stats["effective_independent_sources_n_eff"], 1.0)
+
+        res = detect_contradictions(syndicated[:2], self.grid["parameters"])
+        grp = res["group_assessments"][0]
+        self.assertEqual(grp["effective_independent_sources_n_eff"], 1.0)
+        self.assertLess(grp["confidence_0_100"], 70.0)
+        self.assertFalse(grp["meets_usable_confidence_floor"])
+
+        quote_stats = compute_effective_source_count(syndicated[2:], self.grid["parameters"])
+        self.assertEqual(quote_stats["distinct_lineage_count"], 1)
+        self.assertEqual(quote_stats["effective_independent_sources_n_eff"], 1.0)
+
+    def test_multihop_supply_chain_spec_and_filing_graph_propagates_contention(self) -> None:
+        packet = self.grid["sample_multihop_graph"]
+        report = verify_multihop_claim_graph(packet["claims"], packet["edges"], self.grid["parameters"])
+        self.assertEqual(report["contradictions_found"], 1)
+        self.assertEqual(report["contradictions"][0]["conflict_type"], "lead_time_contradiction")
+        self.assertTrue(verify_jcs_receipt(report)["valid"])
+
+        by_ent = {e["entity_key"]: e for e in report["entity_assessments"]}
+        tier2 = by_ent["tier2_thermal_baseplate"]
+        tier1 = by_ent["tier1_hvdc_rack_bus"]
+        cluster = by_ent["compute_cluster_deployment"]
+
+        self.assertEqual(tier2["direct_conflict_count"], 1)
+        self.assertEqual(tier2["epistemic_band"], "direct_contradiction_retained")
+        self.assertFalse(tier2["meets_usable_confidence_floor"])
+
+        self.assertGreater(tier1["propagated_contention_0_100"], 0.0)
+        self.assertEqual(tier1["min_effective_sources_n_eff"], 1.0)
+        self.assertFalse(tier1["meets_usable_confidence_floor"])
+
+        self.assertGreater(cluster["propagated_contention_0_100"], 0.0)
+        self.assertIn("tier2_thermal_baseplate", cluster["upstream_contested_entities"])
+        self.assertLess(cluster["effective_confidence_0_100"], cluster["direct_confidence_0_100"])
+        for ent_item in report["entity_assessments"]:
+            self.assertEqual(len(ent_item["entity_jcs_sha256"]), 64)
+
+    def test_spec_and_capex_contradiction_classification(self) -> None:
+        claims = [
+            {
+                "doc_id": "spec_sheet",
+                "silo_id": "specification_silo",
+                "entity": "Bus_Bar",
+                "attribute": "rated_voltage_v",
+                "value": 800.0,
+                "polarity": "affirm",
+            },
+            {
+                "doc_id": "install_manual",
+                "silo_id": "field_silo",
+                "entity": "Bus_Bar",
+                "attribute": "rated_voltage_v",
+                "value": 780.0,
+                "polarity": "affirm",
+            },
+            {
+                "doc_id": "filing_10k",
+                "silo_id": "filing_silo",
+                "entity": "Fab_Expansion",
+                "attribute": "capex_allocation_musd",
+                "value": 500.0,
+                "polarity": "affirm",
+            },
+            {
+                "doc_id": "investor_deck",
+                "silo_id": "ir_silo",
+                "entity": "Fab_Expansion",
+                "attribute": "capex_allocation_musd",
+                "value": 620.0,
+                "polarity": "affirm",
+            },
+        ]
+        res = detect_contradictions(claims, self.grid["parameters"])
+        kinds = {c["conflict_type"] for c in res["contradictions"]}
+        self.assertEqual(kinds, {"specification_contradiction", "capex_contradiction"})
+        self.assertTrue(verify_jcs_receipt(res)["valid"])
+
     def test_rfc8785_jcs_canonicalization_and_receipt_tamper_detection(self) -> None:
         self.assertEqual(jcs_canonicalize({"b": 1, "a": -0.0, "c": 2.0}), '{"a":0,"b":1,"c":2}')
         with self.assertRaises(ValueError):
@@ -91,7 +213,7 @@ class TestMultihopContradictionVerifier(unittest.TestCase):
         self.assertEqual(res["contradictions_found"], 1)
         self.assertEqual(res["contradictions"][0]["conflict_type"], "polarity_contradiction")
 
-    def test_cli_outputs_jcs_receipt_and_verifies_receipt(self) -> None:
+    def test_cli_outputs_jcs_receipt_graph_mode_and_verifies_receipt(self) -> None:
         buf = io.StringIO()
         argv = [
             "multihop-verifier",
@@ -105,9 +227,23 @@ class TestMultihopContradictionVerifier(unittest.TestCase):
         self.assertEqual(payload["contradictions_found"], 2)
         self.assertTrue(verify_jcs_receipt(payload)["valid"])
 
+        graph_buf = io.StringIO()
+        g_argv = [
+            "multihop-verifier",
+            "--grid",
+            str(REPO_ROOT / "config" / "default_verifier_grid.json"),
+            "--graph",
+        ]
+        with patch.object(sys, "argv", g_argv), redirect_stdout(graph_buf):
+            g_rc = cli.main()
+        self.assertEqual(g_rc, 0)
+        g_payload = json.loads(graph_buf.getvalue())
+        self.assertEqual(g_payload["entities_evaluated"], 3)
+        self.assertTrue(verify_jcs_receipt(g_payload)["valid"])
+
         with tempfile.TemporaryDirectory() as tmp:
             receipt_file = Path(tmp) / "receipt.json"
-            receipt_file.write_text(json.dumps(payload), encoding="utf-8")
+            receipt_file.write_text(json.dumps(g_payload), encoding="utf-8")
             verify_buf = io.StringIO()
             v_argv = [
                 "multihop-verifier",
@@ -121,8 +257,8 @@ class TestMultihopContradictionVerifier(unittest.TestCase):
             self.assertEqual(v_rc, 0)
             self.assertTrue(json.loads(verify_buf.getvalue())["valid"])
 
-            payload["contradictions_found"] = 99
-            receipt_file.write_text(json.dumps(payload), encoding="utf-8")
+            g_payload["contradictions_found"] = 99
+            receipt_file.write_text(json.dumps(g_payload), encoding="utf-8")
             bad_buf = io.StringIO()
             with patch.object(sys, "argv", v_argv), redirect_stdout(bad_buf):
                 bad_rc = cli.main()
@@ -161,12 +297,17 @@ class TestMultihopContradictionVerifier(unittest.TestCase):
 
     def test_discovery_artifacts_and_ascii_hygiene(self) -> None:
         required = ["README.md", "SKILL.md", "ATTRIBUTION_AND_PRIOR_ART.md", "llms.txt", "LICENSE"]
+        banned_home = "/" + "home" + "/"
+        banned_ollama = "127.0.0.1:" + "11434"
         for rel in required:
             path = REPO_ROOT / rel
             self.assertTrue(path.is_file(), f"Missing required artifact: {rel}")
             content = path.read_text(encoding="utf-8")
             self.assertNotIn(chr(8212), content, f"Em-dash found in {rel}")
+            self.assertNotIn(chr(8211), content, f"En-dash found in {rel}")
             self.assertNotIn("teleionlabs.com/pricing", content, f"Deprecated pricing link in {rel}")
+            self.assertNotIn(banned_home, content, f"Home path in {rel}")
+            self.assertNotIn(banned_ollama, content, f"Local daemon ref in {rel}")
 
     def test_verify_screen_action_claims_and_cli_roundtrip(self) -> None:
         governing = [

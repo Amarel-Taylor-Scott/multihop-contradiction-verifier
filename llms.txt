@@ -1,20 +1,20 @@
-# multihop-contradiction-verifier (MIT Open-Core Contradiction Auditor)
+# multihop-contradiction-verifier (MIT Multi-Silo Contradiction Graph & RFC 8785 JCS Verifier)
 
-> Pure-stdlib Python 3.10+ multi-document claim graph builder and contradiction verifier featuring cross-source polarity and relative numeric discrepancy checks, continuous 0-100% analog confidence calibration (70% default usable floor), and RFC 8785 JCS SHA-256 contention receipts.
+> Pure-stdlib Python 3.10+ multi-silo supply-chain, specification, and filing claim graph verifier featuring syndicated quote-lineage collapse (n_eff), lead-time/capex/specification tolerance checks, multi-hop entity contention propagation, continuous 0-100 analog confidence calibration (70.0 default usable floor), and RFC 8785 JCS SHA-256 audit receipts.
 
 ## Key Artifacts
 
-- [README.md](README.md): Overview, capabilities, quickstart, and Analog Org Brain ecosystem integration.
-- [SKILL.md](SKILL.md): Agent skill specification, claim schema, 0-100% analog calibration, and RFC 8785 JCS workflow.
+- [README.md](README.md): Overview, multi-silo graph capabilities, quickstart, and Analog Org Brain ecosystem integration.
+- [SKILL.md](SKILL.md): Agent skill specification, multi-hop graph workflow, n_eff lineage collapse, 0-100 analog calibration, and RFC 8785 JCS verification.
 - [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md): Clean-room originality notice and prior-art citations.
-- [config/default_verifier_grid.json](config/default_verifier_grid.json): Declarative numeric tolerance ratios, regimes, 0-100% analog calibration parameters, and sample claims.
+- [config/default_verifier_grid.json](config/default_verifier_grid.json): Declarative specification/lead-time/capex tolerance ratios, multi-hop propagation parameters, regimes, 0-100 analog calibration parameters, and synthetic graph fixtures.
 - [src/multihop_verifier/jcs.py](src/multihop_verifier/jcs.py): Pure-stdlib RFC 8785 JSON Canonicalization Scheme (`jcs_canonicalize`, `jcs_sha256`, `verify_jcs_receipt`).
-- [src/multihop_verifier/verifier.py](src/multihop_verifier/verifier.py): Core `detect_contradictions` and `resolve_grid_params` implementation.
-- [src/multihop_verifier/cli.py](src/multihop_verifier/cli.py): CLI supporting `--grid`, `--claims`, `--regime`, `--usable-floor`, and `--verify-receipt`.
-- [tests/test_verifier.py](tests/test_verifier.py): Deterministic unit, JCS tamper, AST zero-magic-literal, and hygiene conformance tests.
+- [src/multihop_verifier/verifier.py](src/multihop_verifier/verifier.py): Core `detect_contradictions`, `compute_effective_source_count`, `verify_multihop_claim_graph`, `verify_screen_action_claims`, and `resolve_grid_params`.
+- [src/multihop_verifier/cli.py](src/multihop_verifier/cli.py): CLI supporting `--grid`, `--claims`, `--edges`, `--graph`, `--proposed-claims`, `--regime`, `--usable-floor`, and `--verify-receipt`.
+- [tests/test_verifier.py](tests/test_verifier.py): Deterministic unit, syndicated lineage collapse, multi-hop propagation, JCS tamper, AST zero-magic-literal, and hygiene conformance tests.
 - [LICENSE](LICENSE): MIT License.
 
 ## Companion Free Hosted & Playground Resources
 
 - [Teleion Labs Free Remote Org Brain](https://app.teleionlabs.com/start): Free OAuth 2.1 Vector + Graph MCP Org Brain for multi-agent workflows.
-- [RFC 8785 JCS Canonicalizer & 21 Zero-Signup Playgrounds](https://amarel-taylor-scott.github.io/playgrounds/jcs-canonicalizer/): Client-side browser playgrounds for RFC 8785 JCS verification and 0-100% analog confidence calibration.
+- [RFC 8785 JCS Canonicalizer & 21 Zero-Signup Playgrounds](https://amarel-taylor-scott.github.io/playgrounds/jcs-canonicalizer/): Client-side browser playgrounds for RFC 8785 JCS verification and 0-100 analog confidence calibration.

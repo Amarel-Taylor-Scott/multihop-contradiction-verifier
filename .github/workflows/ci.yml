@@ -17,7 +17,18 @@ jobs:
       - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
         with:
           python-version: '3.11'
-      - name: Run unit tests and CLI smoke check
+      - name: Install pytest and build tools
         run: |
-          PYTHONPATH=src python3 -m unittest discover -s tests -v
+          python3 -m pip install --upgrade pip pytest build
+      - name: Run unit tests, pytest, and CLI smoke checks
+        run: |
+          PYTHONPATH=src python3 -m pytest -q
           PYTHONPATH=src python3 -m multihop_verifier.cli --grid config/default_verifier_grid.json >/dev/null
+          PYTHONPATH=src python3 -m multihop_verifier.cli --grid config/default_verifier_grid.json --graph >/dev/null
+      - name: Build wheel and verify isolated venv CLI roundtrip
+        run: |
+          python3 -m build --wheel --outdir /tmp/mhv_dist
+          python3 -m venv /tmp/mhv_venv
+          /tmp/mhv_venv/bin/pip install /tmp/mhv_dist/*.whl
+          /tmp/mhv_venv/bin/multihop-verifier --grid config/default_verifier_grid.json --graph > /tmp/mhv_graph_receipt.json
+          /tmp/mhv_venv/bin/multihop-verifier --grid config/default_verifier_grid.json --verify-receipt /tmp/mhv_graph_receipt.json

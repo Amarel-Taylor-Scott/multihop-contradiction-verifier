@@ -2,23 +2,23 @@
 
 This repository contains **original, clean-room Python standard library implementations** written for `multihop-contradiction-verifier` under the MIT License ([LICENSE](LICENSE)). No third-party source code is copied or vendored into `src/` or `config/`.
 
-Where verification workflows, epistemic tension modeling, or numerical comparison methods draw on established public scholarship or engineering literature, credit is explicitly attributed below:
+Where verification workflows, correlated-evidence discounting, epistemic tension propagation, or canonical receipt serialization draw on established public standards or scholarly literature, credit is explicitly attributed below:
 
 | Concept Used in This Project | Foundational Author(s) / Standard | Reference | How Our Implementation Differs |
 | :--- | :--- | :--- | :--- |
-| Multi-Hop Fact Verification & Claim Grouping | J. Thorne et al. (2018); Y. Jiang et al. (2020) | *FEVER* (NAACL 2018); *HoVer: Many-Hop Fact Extraction And Claim Verification* (EMNLP 2020) | Implemented as a deterministic pure-stdlib `(entity, attribute)` cross-document pairwise auditor without neural model weights. |
-| Competing Evidence & Disconfirmation Analysis | R. J. Heuer Jr. | *Psychology of Intelligence Analysis* (1999), Analysis of Competing Hypotheses | Surfaces explicit `affirm` vs `negate` polarity inversions and cross-source discrepancies rather than collapsing evidence into a single winner. |
-| Dual-Channel Support, Refutation, and Tension | G. Shafer (1976); A. Josang (2016) | *A Mathematical Theory of Evidence*; *Subjective Logic* | Encodes detected cross-document conflicts on a continuous `0-100` contention severity axis governed by declarative JSON grid parameters. |
-| Scale-Safe Relative Numeric Discrepancy | Classical numerical analysis | Normalized relative delta `abs(a - b) / max(abs(a), abs(b), 1.0)` | Prevents zero-division on `0.0` baseline values while keeping tolerance ratios uniform across magnitudes. |
-| Declarative Configuration Settings Grids | Teleion Labs open-core engineering pattern | `oss.multihop_contradiction_verifier.grid.v1` (`config/default_verifier_grid.json`) | Externalizes tolerance ratios, rounding precision, and `0-100` severity weights into JSON configuration. |
+| Multi-Hop Fact Verification & Claim Grouping | J. Thorne et al. (2018); Y. Jiang et al. (2020) | *FEVER* (NAACL 2018); *HoVer: Many-Hop Fact Extraction And Claim Verification* (EMNLP 2020) | Implemented as a deterministic pure-stdlib `(entity, attribute)` cross-silo pairwise and directed-graph auditor without neural model weights. |
+| Syndicated Quote-Lineage Collapse (`n_eff`) | R. L. Winkler & R. T. Clemen (1985); H. Jeffreys (1939) | Correlated expert/information-source redundancy discounting and effective sample size | Collapses documents sharing `lineage_id`, `quote_origin_id`, or normalized `verbatim_quote` digests so syndicated reposts do not falsely cross the `70.0` confidence floor. |
+| Competing Evidence & Disconfirmation Analysis | R. J. Heuer Jr. (1999) | *Psychology of Intelligence Analysis*, Analysis of Competing Hypotheses | Surfaces explicit `affirm` vs `negate` polarity inversions and specification, lead-time, or capex discrepancies rather than collapsing evidence into a single binary verdict. |
+| Dual-Channel Support, Contention & Graph Propagation | G. Shafer (1976); A. Josang (2016) | *A Mathematical Theory of Evidence*; *Subjective Logic* | Propagates continuous `0-100` upstream contention across directed multi-hop dependency edges with declarative hop attenuation. |
+| JSON Canonicalization Scheme (JCS) | A. Rundgren, B. Jordan, S. Erdtman (2020) | IETF RFC 8785: *JSON Canonicalization Scheme (JCS)* | Implemented from scratch in `src/multihop_verifier/jcs.py` with UTF-16 code unit key ordering, `-0.0` normalization, and SHA-256 sealing. |
 
 ## Anti-Plagiarism & Clean-Room Policy
 
 1. **Zero copy-paste source reuse:** Every module in `src/` and `tests/` is authored from first principles using only the Python 3.10+ standard library.
-2. **Explicit prior-art credit:** Academic benchmarks, intelligence-analysis frameworks, and numerical methods are cited transparently whenever referenced.
-3. **No deceptive endorsements:** Citations of academic datasets or publications are strictly scholarly acknowledgments and imply no institutional endorsement.
+2. **Explicit prior-art credit:** Academic benchmarks, correlated-evidence theory, and IETF RFC standards are cited transparently whenever referenced.
+3. **No deceptive endorsements:** Citations of academic datasets, standards, or publications are strictly scholarly acknowledgments and imply no institutional endorsement.
 4. **License preservation:** Downstream redistributions must retain the root `LICENSE` copyright and permission notice.
-5. **Synthetic fixture transparency:** Sample claims inside `config/default_verifier_grid.json` are illustrative synthetic test fixtures and never represent real third-party filings.
+5. **Synthetic fixture transparency:** Sample claims and multi-hop graphs inside `config/default_verifier_grid.json` are illustrative synthetic test fixtures and never represent real third-party filings or sealed benchmark items.
 
 ## Reporting an Attribution Issue
 

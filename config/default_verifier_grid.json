@@ -1,31 +1,74 @@
 {
-  "schema_id": "oss.multihop_contradiction_verifier.grid.v1",
+  "schema_id": "oss.multihop_contradiction_verifier.grid.v2",
   "allowed_numeric_literals": [0, 1, -1, 0.0, 1.0],
   "parameters": {
     "numeric_tolerance_ratio": 0.05,
+    "specification_tolerance_ratio": 0.01,
+    "lead_time_tolerance_ratio": 0.08,
+    "capex_tolerance_ratio": 0.05,
     "severity_numeric_conflict": 90,
     "severity_polarity_conflict": 85,
     "severity_temporal_conflict": 75,
+    "severity_specification_conflict": 95,
+    "severity_lead_time_conflict": 88,
+    "severity_capex_conflict": 92,
     "round_digits": 3,
     "scale_max": 100.0,
     "usable_confidence_floor_0_100": 70.0,
     "base_corroboration_confidence_0_100": 85.0,
     "single_source_confidence_0_100": 65.0,
     "corroboration_doc_bonus_0_100": 5.0,
+    "cross_silo_corroboration_bonus_0_100": 3.0,
+    "syndicated_echo_weight": 0.0,
     "conflict_penalty_weight": 0.8,
+    "max_propagation_hops": 4,
+    "hop_attenuation_factor": 0.65,
+    "propagated_contention_penalty_weight": 0.55,
     "uncorroborated_action_confidence_0_100": 58.0,
     "hash_hex_length": 64,
-    "json_indent": 2
+    "json_indent": 2,
+    "attribute_class_keywords": {
+      "specification": [
+        "spec_",
+        "voltage",
+        "thermal",
+        "conductivity",
+        "pitch",
+        "bandwidth",
+        "power_kw",
+        "rated_current"
+      ],
+      "lead_time": [
+        "lead_time",
+        "delivery_weeks",
+        "cycle_weeks",
+        "schedule_days",
+        "turnaround_weeks"
+      ],
+      "capex": [
+        "capex",
+        "capital_expenditure",
+        "budget_musd",
+        "allocation_musd"
+      ]
+    }
   },
   "regimes": {
     "default": {},
     "strict_audit": {
       "numeric_tolerance_ratio": 0.01,
-      "usable_confidence_floor_0_100": 80.0
+      "specification_tolerance_ratio": 0.005,
+      "lead_time_tolerance_ratio": 0.04,
+      "capex_tolerance_ratio": 0.02,
+      "usable_confidence_floor_0_100": 80.0,
+      "syndicated_echo_weight": 0.0
     },
     "fast_triage": {
       "numeric_tolerance_ratio": 0.1,
-      "usable_confidence_floor_0_100": 60.0
+      "lead_time_tolerance_ratio": 0.15,
+      "capex_tolerance_ratio": 0.1,
+      "usable_confidence_floor_0_100": 60.0,
+      "syndicated_echo_weight": 0.1
     }
   },
   "sample_claims": [
@@ -61,5 +104,104 @@
       "polarity": "negate",
       "date": "2026-02-01"
     }
-  ]
+  ],
+  "sample_multihop_graph": {
+    "claims": [
+      {
+        "doc_id": "datasheet_alsic_rev3",
+        "silo_id": "specification_silo",
+        "lineage_id": "lab_test_alsic_01",
+        "entity": "Tier2_Thermal_Baseplate",
+        "attribute": "thermal_conductivity_w_mk",
+        "value": 180.0,
+        "polarity": "affirm"
+      },
+      {
+        "doc_id": "qa_cert_alsic_batch9",
+        "silo_id": "quality_silo",
+        "lineage_id": "qa_independent_02",
+        "entity": "Tier2_Thermal_Baseplate",
+        "attribute": "thermal_conductivity_w_mk",
+        "value": 181.0,
+        "polarity": "affirm"
+      },
+      {
+        "doc_id": "supplier_schedule_q4",
+        "silo_id": "schedule_silo",
+        "lineage_id": "fab_sched_q4",
+        "entity": "Tier2_Thermal_Baseplate",
+        "attribute": "lead_time_weeks",
+        "value": 26.0,
+        "polarity": "affirm"
+      },
+      {
+        "doc_id": "quarterly_filing_10q",
+        "silo_id": "filing_silo",
+        "lineage_id": "sec_10q_q4",
+        "entity": "Tier2_Thermal_Baseplate",
+        "attribute": "lead_time_weeks",
+        "value": 12.0,
+        "polarity": "affirm"
+      },
+      {
+        "doc_id": "wire_repost_a",
+        "silo_id": "news_silo",
+        "lineage_id": "pr_wire_hvdc_01",
+        "entity": "Tier1_HVDC_Rack_Bus",
+        "attribute": "capex_budget_musd",
+        "value": 140.0,
+        "polarity": "affirm"
+      },
+      {
+        "doc_id": "wire_repost_b",
+        "silo_id": "news_silo",
+        "lineage_id": "pr_wire_hvdc_01",
+        "entity": "Tier1_HVDC_Rack_Bus",
+        "attribute": "capex_budget_musd",
+        "value": 140.0,
+        "polarity": "affirm"
+      },
+      {
+        "doc_id": "wire_repost_c",
+        "silo_id": "news_silo",
+        "lineage_id": "pr_wire_hvdc_01",
+        "entity": "Tier1_HVDC_Rack_Bus",
+        "attribute": "capex_budget_musd",
+        "value": 140.0,
+        "polarity": "affirm"
+      },
+      {
+        "doc_id": "cluster_spec_v1",
+        "silo_id": "specification_silo",
+        "lineage_id": "eng_cluster_01",
+        "entity": "Compute_Cluster_Deployment",
+        "attribute": "bus_voltage_v",
+        "value": 800.0,
+        "polarity": "affirm"
+      },
+      {
+        "doc_id": "cluster_filing_v1",
+        "silo_id": "filing_silo",
+        "lineage_id": "filing_cluster_02",
+        "entity": "Compute_Cluster_Deployment",
+        "attribute": "bus_voltage_v",
+        "value": 800.0,
+        "polarity": "affirm"
+      }
+    ],
+    "edges": [
+      {
+        "source_entity": "Tier2_Thermal_Baseplate",
+        "target_entity": "Tier1_HVDC_Rack_Bus",
+        "relation": "supplies_thermal_substrate",
+        "weight": 1.0
+      },
+      {
+        "source_entity": "Tier1_HVDC_Rack_Bus",
+        "target_entity": "Compute_Cluster_Deployment",
+        "relation": "powers_rack_assembly",
+        "weight": 1.0
+      }
+    ]
+  }
 }
